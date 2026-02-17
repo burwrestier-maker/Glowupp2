@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GlowUp Tracker Pro</title>
+
+<style>
+:root {
+    --primary: #8a2be2;
+    --primary-glow: #8a2be280;
+    --secondary: #00f0ff;
+    --bg: #050505;
+    --card: rgba(30, 30, 30, 0.6);
+    --success: #00ff9d;
+    --text: #ffffff;
+    --gray: #888;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+    background: radial-gradient(circle at top, #1a0b2e, var(--bg));
+    color: var(--text);
+    margin: 0;
+    padding: 20px 10px;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+/* Scrollbar Customizada */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+
+.container {
+    width: 100%;
+    max-width: 480px;
+    padding-bottom: 40px;
+}
+
+/* Header & Fullscreen Btn */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+h2 {
+    margin: 0;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--secondary), var(--primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px var(--primary-glow);
+}
+
+.fs-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: 0.3s;
+}
+.fs-btn:hover { background: var(--primary); box-shadow: 0 0 15px var(--primary); }
+
+/* Cards Glassmorphism */
+.card {
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 20px;
+    border-radius: 20px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    animation: slideUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+h4 { margin: 0 0 12px 0; color: #ddd; font-weight: 600; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; }
+
+/* Progress Bars */
+.progress-container { margin-top: 5px; margin-bottom: 15px; }
+.progress-bg { background: rgba(255,255,255,0.1); height: 8px; border-radius: 10px; overflow: hidden; }
+.bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    width: 0%;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 10px var(--primary);
+}
+.meta-info { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--gray); margin-bottom: 4px; }
+
+/* Navigation */
+.days-nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; margin-bottom: 10px; }
+.days-nav::-webkit-scrollbar { display: none; }
+.day-btn {
+    flex: 1;
+    min-width: 60px;
+    padding: 12px 0;
+    border: none;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.05);
+    color: var(--gray);
+    font-size: 0.75em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.day-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 15px var(--primary-glow); transform: translateY(-2px); }
+
+/* Input Controls */
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+}
+.control-btn {
+    width: 35px; height: 35px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+.control-btn:active { background: var(--primary); }
+input[type="number"] {
+    flex: 1;
+    padding: 10px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+    font-size: 1rem;
+    appearance: textfield; /* Remove setas padrão */
+}
+
+/* Checklist */
+.checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.03);
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+    border: 1px solid transparent;
+}
+.checklist-item:hover { background: rgba(255,255,255,0.06); }
+.checklist-item.done { border-color: var(--success); background: rgba(0, 255, 157, 0.05); }
+
+/* Custom Checkbox */
+input[type="checkbox"] {
+    appearance: none;
+    width: 20px; height: 20px;
+    border: 2px solid var(--gray);
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    transition: 0.3s;
+}
+input[type="checkbox"]:checked {
+    background: var(--success);
+    border-color: var(--success);
+    box-shadow: 0 0 10px var(--success);
+}
+input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute; color: black; font-size: 12px;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+
+/* Tabela Mensal */
+table { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: 10px; }
+td, th { padding: 4px; border-radius: 4px; }
+.habit-name { text-align: left; font-size: 11px; color: #ddd; width: 80px; }
+.box {
+    width: 14px; height: 14px; border-radius: 3px;
+    background: #2a2a2a; cursor: pointer; margin: 0 auto;
+}
+.box.checked { background: var(--success); box-shadow: 0 0 5px var(--success); }
+
+/* Animations */
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2> GlowUp OS</h2>
+        <button class="fs-btn" onclick="toggleFullScreen()" id="fsBtn"></button>
+    </div>
+
+    <div class="card" style="display:flex; align-items:center; gap:15px; background: linear-gradient(135deg, #1c1c1c, #2a1b3d);">
+        <div style="flex:1">
+            <h4>Nível Diário <span id="nivel" style="color:var(--secondary)">1</span></h4>
+            <div class="progress-bg"><div id="xpBar" class="bar"></div></div>
+            <small id="xpTexto" style="color:#aaa; font-size:0.75rem; margin-top:4px; display:block;">0 XP</small>
+        </div>
+        <div style="text-align:center; padding-left:15px; border-left:1px solid #444;">
+            <div style="font-size:1.5rem"></div>
+            <span id="streak" style="font-weight:bold; font-size:1.1rem">0</span>
+        </div>
+    </div>
+
+    <div class="days-nav">
+        <button class="day-btn" onclick="changeDay('Segunda',this)">SEG</button>
+        <button class="day-btn" onclick="changeDay('Terca',this)">TER</button>
+        <button class="day-btn" onclick="changeDay('Quarta',this)">QUA</button>
+        <button class="day-btn" onclick="changeDay('Quinta',this)">QUI</button>
+        <button class="day-btn" onclick="changeDay('Sexta',this)">SEX</button>
+        <button class="day-btn" onclick="changeDay('Sabado',this)">SÁB</button>
+        <button class="day-btn" onclick="changeDay('Domingo',this)">DOM</button>
+    </div>
+
+    <div class="card">
+        <h4 id="currentDayTitle" style="color:var(--primary)">Segunda-feira</h4>
+        
+        <div class="meta-info"><span> Água (3L)</span> <span id="aguaVal">0L</span></div>
+        <div class="control-group">
+            <button class="control-btn" onclick="adjustValue('aguaInp', -0.25)">-</button>
+            <input type="number" id="aguaInp" step="0.25" readonly>
+            <button class="control-btn" onclick="adjustValue('aguaInp', 0.25)">+</button>
+        </div>
+        <div class="progress-bg progress-container"><div id="aguaBar" class="bar"></div></div>
+
+        <div class="meta-info"><span> Sono (8h)</span> <span id="sonoVal">0h</span></div>
+        <div class="control-group">
+            <button class="control-btn" onclick="adjustValue('sonoInp', -0.5)">-</button>
+            <input type="number" id="sonoInp" step="0.5" readonly>
+            <button class="control-btn" onclick="adjustValue('sonoInp', 0.5)">+</button>
+        </div>
+        <div class="progress-bg progress-container"><div id="sonoBar" class="bar"></div></div>
+    </div>
+
+    <div class="card">
+        <h4> Checklist Diário</h4>
+        <div id="checklistContainer"></div>
+        
+        <div style="margin-top:15px;">
+            <div class="meta-info"><span>Progresso Checklist</span></div>
+            <div class="progress-bg"><div id="dayBar" class="bar" style="background:var(--success)"></div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h4> Stats RPG</h4>
+        <div class="meta-info"><span> Mental</span></div>
+        <div class="progress-bg progress-container"><div id="mentalBar" class="bar" style="background:linear-gradient(90deg, #9b59b6, #8e44ad)"></div></div>
+        
+        <div class="meta-info"><span> Físico</span></div>
+        <div class="progress-bg"><div id="fisicoBar" class="bar" style="background:linear-gradient(90deg, #e67e22, #d35400)"></div></div>
+    </div>
+
+    <div class="card">
+        <h4> Grid Mensal</h4>
+        <div style="overflow-x:auto;">
+            <table id="habitTable"></table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Configurações Iniciais
+    let diaAtual = "Segunda";
+    const metas = ["Treino Pago", "Leitura", "Skin Care", "Estudo", "Meditação"];
+    
+    // Database Inicial ou Load
+    let db = JSON.parse(localStorage.getItem("glowup_v2")) || {
+        Segunda:{agua:0,sono:0,check:{}},
+        Terca:{agua:0,sono:0,check:{}},
+        Quarta:{agua:0,sono:0,check:{}},
+        Quinta:{agua:0,sono:0,check:{}},
+        Sexta:{agua:0,sono:0,check:{}},
+        Sabado:{agua:0,sono:0,check:{}},
+        Domingo:{agua:0,sono:0,check:{}}
+    };
+
+    // --- Lógica FullScreen ---
+    function toggleFullScreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch((e) => {
+                console.log("Erro ao entrar em tela cheia", e);
+            });
+            document.getElementById('fsBtn').innerHTML = ""; // Ícone de fechar
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+                document.getElementById('fsBtn').innerHTML = ""; // Ícone de expandir
+            }
+        }
+    }
+
+    // --- Lógica de Negócios ---
+
+    function init() {
+        // Encontrar o botão do dia atual ou padrão para Segunda
+        const dayBtns = document.querySelectorAll('.day-btn');
+        // Simples lógica para tentar pegar o dia real da semana (opcional)
+        // const weekDays = ["Domingo","Segunda","Terca","Quarta","Quinta","Sexta","Sabado"];
+        // const todayName = weekDays[new Date().getDay()];
+        
+        changeDay("Segunda", dayBtns[0]); 
+        renderTabela();
+        updateStreak();
+    }
+
+    function changeDay(d, btn) {
+        diaAtual = d;
+        document.getElementById("currentDayTitle").innerText = d;
+        
+        // Atualiza UI dos botões
+        document.querySelectorAll(".day-btn").forEach(b => b.classList.remove("active"));
+        if(btn) btn.classList.add("active");
+
+        // Carrega valores
+        document.getElementById('aguaInp').value = db[d].agua || 0;
+        document.getElementById('sonoInp').value = db[d].sono || 0;
+
+        renderChecklist();
+        updateUI();
+    }
+
+    // Função auxiliar para os botões +/-
+    function adjustValue(id, amount) {
+        const input = document.getElementById(id);
+        let val = parseFloat(input.value) || 0;
+        val += amount;
+        if(val < 0) val = 0;
+        input.value = val;
+        salvarAutomatico();
+    }
+
+    function renderChecklist() {
+        const container = document.getElementById('checklistContainer');
+        container.innerHTML = metas.map(m => {
+            const isChecked = db[diaAtual].check[m] ? "checked" : "";
+            const isDoneClass = isChecked ? "done" : "";
+            return `
+            <div class="checklist-item ${isDoneClass}" onclick="toggleCheck('${m}', this)">
+                <input type="checkbox" ${isChecked} style="pointer-events:none">
+                <span>${m}</span>
+            </div>`;
+        }).join("");
+    }
+
+    function toggleCheck(meta, el) {
+        // Inverte estado
+        const current = db[diaAtual].check[meta];
+        db[diaAtual].check[meta] = !current;
+        
+        // Atualiza UI Local imediatamente para feedback rápido
+        const checkbox = el.querySelector('input');
+        checkbox.checked = !current;
+        el.classList.toggle('done');
+
+        salvarAutomatico();
+    }
+
+    function salvarAutomatico() {
+        // Captura valores dos inputs numéricos
+        db[diaAtual].agua = parseFloat(document.getElementById('aguaInp').value) || 0;
+        db[diaAtual].sono = parseFloat(document.getElementById('sonoInp').value) || 0;
+        
+        localStorage.setItem("glowup_v2", JSON.stringify(db));
+        updateUI();
+    }
+
+    function calcularXP() {
+        let d = db[diaAtual];
+        let xp = 0;
+
+        // Regras de XP
+        if(d.agua >= 3) xp += 15;
+        if(d.sono >= 7) xp += 15; // 7h mínimo pra ganhar xp
+        if(d.sono >= 8) xp += 5;  // Bônus 8h
+        
+        // Checklist XP
+        Object.values(d.check).forEach(v => { if(v) xp += 12; });
+
+        let nivel = Math.floor(xp / 100) + 1;
+        
+        // Limite visual de 100%
+        let prog = Math.min(xp, 100);
+
+        document.getElementById("nivel").innerText = nivel;
+        document.getElementById("xpBar").style.width = prog + "%";
+        document.getElementById("xpTexto").innerText = `${Math.floor(xp)} / 100 XP`;
+    }
+
+    function updateUI() {
+        const d = db[diaAtual];
+        
+        // Textos auxiliares
+        document.getElementById('aguaVal').innerText = d.agua + "L";
+        document.getElementById('sonoVal').innerText = d.sono + "h";
+
+        // Barras
+        document.getElementById('aguaBar').style.width = Math.min((d.agua / 3) * 100, 100) + "%";
+        document.getElementById('sonoBar').style.width = Math.min((d.sono / 8) * 100, 100) + "%";
+
+        // Barras de Checklist
+        let checkTotal = metas.length;
+        let checkFeitos = Object.values(d.check).filter(v => v).length;
+        document.getElementById('dayBar').style.width = (checkFeitos / checkTotal * 100) + "%";
+
+        calcularXP();
+        updateStats();
+    }
+
+    function updateStats() {
+        let d = db[diaAtual];
+        let mental = 0;
+        let fisico = 0;
+
+        if(d.check["Leitura"]) mental += 30;
+        if(d.check["Meditação"]) mental += 30;
+        if(d.check["Estudo"]) mental += 30;
+        if(d.sono >= 7) mental += 10;
+
+        if(d.check["Treino Pago"]) fisico += 50;
+        if(d.check["Skin Care"]) fisico += 10;
+        if(d.agua >= 3) fisico += 40;
+
+        document.getElementById('mentalBar').style.width = Math.min(mental, 100) + "%";
+        document.getElementById('fisicoBar').style.width = Math.min(fisico, 100) + "%";
+    }
+    
+    // Mock simples de Streak (dias consecutivos com > 50xp)
+    function updateStreak() {
+        // Lógica simplificada: Conta quantos dias têm dados preenchidos
+        let count = 0;
+        Object.values(db).forEach(day => {
+            if(day.agua > 0 || day.sono > 0 || Object.values(day.check).some(x=>x)) count++;
+        });
+        document.getElementById('streak').innerText = count;
+    }
+
+    // --- Tabela Mensal ---
+    const diasMes = 31;
+    const habitosMensais = ["Treino", "Leitura", "Água 3L", "Zero Açúcar"];
+    let habitData = JSON.parse(localStorage.getItem("habitTracker_v2")) || {};
+
+    function renderTabela() {
+        const table = document.getElementById('habitTable');
+        let html = "<tr><th>Habit</th>";
+        for(let d=1; d<=diasMes; d++) { html += `<th>${d}</th>`; }
+        html += "</tr>";
+
+        habitosMensais.forEach(h => {
+            html += `<tr><td class="habit-name">${h}</td>`;
+            for(let d=1; d<=diasMes; d++) {
+                let key = h + "-" + d;
+                let checked = habitData[key];
+                html += `<td>
+                    <div class="box ${checked ? "checked" : ""}" 
+                         onclick="toggleHabit('${key}', this)">
+                    </div>
+                </td>`;
+            }
+            html += "</tr>";
+        });
+        table.innerHTML = html;
+    }
+
+    function toggleHabit(key, el) {
+        habitData[key] = !habitData[key];
+        localStorage.setItem("habitTracker_v2", JSON.stringify(habitData));
+        el.classList.toggle("checked");
+    }
+
+    // Start
+    init();
+
+</script>
+</body>
+</html>
